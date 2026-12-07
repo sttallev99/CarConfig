@@ -1,0 +1,5 @@
+fastapi[standard]>=0.115
+sqlalchemy>=2.0
+pyjwt>=2.9
+pwdlib[argon2]>=0.2
+pytest>=8.0
