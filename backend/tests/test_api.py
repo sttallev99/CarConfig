@@ -1,4 +1,4 @@
-VALID = ["paint_red", "wheels_aero_19", "interior_black"]
+VALID = ["paint_candy_red", "wheels_polished", "interior_black_vinyl"]
 
 
 def test_health(client):
@@ -6,9 +6,9 @@ def test_health(client):
 
 
 def test_get_model_returns_categories_and_rules(client):
-    data = client.get("/api/models/velora-gt").json()
+    data = client.get("/api/models/bravado-v8").json()
     assert [c["code"] for c in data["model"]["categories"]] == ["paint", "wheels", "interior", "packages"]
-    assert {"option": "wheels_sport_21", "kind": "requires", "target": "pkg_sport"} in data["rules"]
+    assert {"option": "wheels_gold", "kind": "requires", "target": "pkg_blackout"} in data["rules"]
 
 
 def test_unknown_model_is_404(client):
@@ -16,34 +16,34 @@ def test_unknown_model_is_404(client):
 
 
 def test_quote_valid(client):
-    data = client.post("/api/models/velora-gt/quote", json={"option_codes": VALID}).json()
+    data = client.post("/api/models/bravado-v8/quote", json={"option_codes": VALID}).json()
     assert data["valid"] is True
-    assert data["total"] == 64900 + 1200
+    assert data["total"] == 48900 + 1200
 
 
 def test_quote_with_conflict(client):
-    codes = ["paint_red", "wheels_sport_21", "interior_black"]
-    data = client.post("/api/models/velora-gt/quote", json={"option_codes": codes}).json()
+    codes = ["paint_candy_red", "wheels_gold", "interior_black_vinyl"]
+    data = client.post("/api/models/bravado-v8/quote", json={"option_codes": codes}).json()
     assert data["valid"] is False
-    assert 'Sport 21" requires Sport package.' in data["conflicts"]
+    assert "Classic 5-spoke, gold requires Blackout package." in data["conflicts"]
 
 
 def test_quote_unknown_option_is_400(client):
-    r = client.post("/api/models/velora-gt/quote", json={"option_codes": ["paint_gold"]})
+    r = client.post("/api/models/bravado-v8/quote", json={"option_codes": ["paint_gold"]})
     assert r.status_code == 400
 
 
 def test_save_and_load_configuration_anonymously(client):
-    r = client.post("/api/configurations", json={"model_slug": "velora-gt", "option_codes": VALID})
+    r = client.post("/api/configurations", json={"model_slug": "bravado-v8", "option_codes": VALID})
     assert r.status_code == 201
     code = r.json()["share_code"]
     loaded = client.get(f"/api/configurations/{code}").json()
     assert loaded["option_codes"] == sorted(VALID)
-    assert loaded["total_price"] == 66100
+    assert loaded["total_price"] == 50100
 
 
 def test_invalid_configuration_cannot_be_saved(client):
-    r = client.post("/api/configurations", json={"model_slug": "velora-gt", "option_codes": ["paint_red"]})
+    r = client.post("/api/configurations", json={"model_slug": "bravado-v8", "option_codes": ["paint_candy_red"]})
     assert r.status_code == 400
 
 
@@ -52,8 +52,8 @@ def test_my_configurations_requires_login(client):
 
 
 def test_logged_in_user_sees_own_configurations(client, user_headers):
-    client.post("/api/configurations", json={"model_slug": "velora-gt", "option_codes": VALID}, headers=user_headers)
-    client.post("/api/configurations", json={"model_slug": "velora-gt", "option_codes": VALID})  # anonymous
+    client.post("/api/configurations", json={"model_slug": "bravado-v8", "option_codes": VALID}, headers=user_headers)
+    client.post("/api/configurations", json={"model_slug": "bravado-v8", "option_codes": VALID})  # anonymous
     mine = client.get("/api/me/configurations", headers=user_headers).json()
     assert len(mine) == 1
 
@@ -64,7 +64,7 @@ def test_wrong_password_is_401(client):
 
 
 def test_only_admin_can_change_prices(client, user_headers, admin_headers):
-    url = "/api/admin/options/paint_red"
+    url = "/api/admin/options/paint_candy_red"
     assert client.patch(url, json={"price": 1500}, headers=user_headers).status_code == 403
     r = client.patch(url, json={"price": 1500}, headers=admin_headers)
     assert r.status_code == 200

@@ -55,7 +55,7 @@ class Option(Base):
     name: Mapped[str] = mapped_column(String(100))
     price: Mapped[float] = mapped_column(default=0)
     is_default: Mapped[bool] = mapped_column(default=False)
-    # Free-form data for the 3D view, e.g. {"color": "#b3121f", "finish": "gloss"}.
+    # Free-form data for the 3D view, e.g. {"color": "#9e0f14", "finish": "gloss"}.
     # The 3D team and the web team agree on these keys.
     params: Mapped[dict] = mapped_column(JSON, default=dict)
 

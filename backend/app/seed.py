@@ -10,50 +10,63 @@ from app.models import CarModel, Option, OptionCategory, OptionRule, User
 from app.security import hash_password
 
 CATALOG = {
-    "slug": "velora-gt",
-    "name": "Velora GT",
+    "slug": "bravado-v8",
+    "name": "Bravado V8",
     "brand": "Nordwind",
-    "base_price": 64900,
-    "description": "Electric grand tourer - the demo model for CarConfig.",
+    "base_price": 48900,
+    "description": "Classic American-style muscle coupe - the demo model for CarConfig.",
+    # The 3D file is frontend/public/models/AmericanMuscle.glb. Each category below drives
+    # real parts/materials of that file - see frontend/src/three/Car.tsx for the mapping.
     "categories": [
         {
+            # Material "body": Body, Door_FL/FR, Trunkdoor (and Hood unless Contrast hood is chosen)
             "code": "paint", "name": "Paint", "required": True, "multi_select": False,
             "options": [
-                ("paint_white", "Alpine White", 0, True, {"color": "#eef0f2", "finish": "gloss"}),
-                ("paint_black", "Obsidian Black", 900, False, {"color": "#121417", "finish": "gloss"}),
-                ("paint_red", "Racing Red", 1200, False, {"color": "#b3121f", "finish": "gloss"}),
-                ("paint_blue", "Ocean Blue", 1200, False, {"color": "#1d4e89", "finish": "gloss"}),
-                ("paint_graphite", "Matte Graphite", 2500, False, {"color": "#4a4d52", "finish": "matte"}),
+                ("paint_raven_black", "Raven Black", 0, True, {"color": "#0b0b0c", "finish": "gloss"}),
+                ("paint_polar_white", "Polar White", 0, False, {"color": "#e9e7e1", "finish": "gloss"}),
+                ("paint_candy_red", "Candy Apple Red", 1200, False, {"color": "#9e0f14", "finish": "gloss"}),
+                ("paint_forest_green", "Forest Green", 1200, False, {"color": "#1f3b2b", "finish": "gloss"}),
+                ("paint_midnight_blue", "Midnight Blue", 1200, False, {"color": "#14274a", "finish": "gloss"}),
+                ("paint_sunset_orange", "Sunset Orange", 1500, False, {"color": "#d1531b", "finish": "gloss"}),
+                ("paint_matte_gunmetal", "Matte Gunmetal", 2500, False, {"color": "#3d4044", "finish": "matte"}),
             ],
         },
         {
+            # Material "RIMMUSCLE_01" on Wheel_FL/FR/RL/RR: the colour tints the rim (the tyre stays black)
             "code": "wheels", "name": "Wheels", "required": True, "multi_select": False,
             "options": [
-                ("wheels_aero_19", 'Aero 19"', 0, True, {"style": "aero", "size": 19, "color": "#c9ccd1"}),
-                ("wheels_turbine_20", 'Turbine 20"', 1100, False, {"style": "turbine", "size": 20, "color": "#9aa0a6"}),
-                ("wheels_sport_21", 'Sport 21"', 1800, False, {"style": "sport", "size": 21, "color": "#1b1d21"}),
+                ("wheels_polished", "Classic 5-spoke, polished", 0, True, {"color": "#ffffff"}),
+                ("wheels_gunmetal", "Classic 5-spoke, gunmetal", 700, False, {"color": "#6b6e73"}),
+                ("wheels_black", "Classic 5-spoke, gloss black", 700, False, {"color": "#2a2b2e"}),
+                ("wheels_gold", "Classic 5-spoke, gold", 1100, False, {"color": "#d4a84a"}),
             ],
         },
         {
+            # Seats mesh; no colour = the original black vinyl texture
             "code": "interior", "name": "Interior", "required": True, "multi_select": False,
             "options": [
-                ("interior_black", "Black leather", 0, True, {"color": "#1c1c1e"}),
-                ("interior_grey", "Light grey", 800, False, {"color": "#b9b6b0"}),
-                ("interior_cognac", "Cognac leather", 1500, False, {"color": "#8a4b26"}),
+                ("interior_black_vinyl", "Black vinyl", 0, True, {}),
+                ("interior_parchment", "Parchment vinyl", 800, False, {"color": "#d6cbb5"}),
+                ("interior_saddle", "Saddle leather", 1400, False, {"color": "#8b5a2b"}),
+                ("interior_oxblood", "Oxblood leather", 1400, False, {"color": "#5e1a17"}),
             ],
         },
         {
             "code": "packages", "name": "Packages", "required": False, "multi_select": True,
             "options": [
-                ("pkg_night", "Night package", 900, False, {"trim": "black"}),
-                ("pkg_sport", "Sport package", 3500, False, {"spoiler": True}),
+                # Grill, Bumper_rear, Splitter_Front and the badges turn black
+                ("pkg_blackout", "Blackout package", 900, False, {"trim": "black"}),
+                # Hood gets its own satin-black material
+                ("pkg_contrast_hood", "Contrast hood", 600, False, {"hood": "black"}),
+                # Material "UCB_GLASS_CLEAN": windshield, door and rear glass
+                ("pkg_tinted_glass", "Tinted windows", 450, False, {"glass": "tinted"}),
             ],
         },
     ],
     # (option, kind, target)
     "rules": [
-        ("wheels_sport_21", "requires", "pkg_sport"),
-        ("pkg_night", "excludes", "paint_white"),
+        ("wheels_gold", "requires", "pkg_blackout"),
+        ("pkg_contrast_hood", "excludes", "paint_raven_black"),
     ],
 }
 
