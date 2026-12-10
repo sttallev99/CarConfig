@@ -28,6 +28,7 @@ export function UnrealViewer({ signallingUrl, onReady, onResponse }: Props) {
         AutoConnect: true,
         AutoPlayVideo: true,
         StartVideoMuted: true,
+        KeyboardInput: false,
       },
     });
     const stream = new PixelStreaming(config, { videoElementParent: containerRef.current });

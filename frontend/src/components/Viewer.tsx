@@ -5,7 +5,7 @@ import { UnrealViewer } from "../unreal/UnrealViewer";
 import { useUnrealBridge } from "../unreal/useUnrealBridge";
 
 // Address of the Pixel Streaming signalling server; override it in frontend/.env
-const SIGNALLING_URL = import.meta.env.VITE_SIGNALLING_URL ?? "ws://localhost:80";
+const SIGNALLING_URL = import.meta.env.VITE_SIGNALLING_URL ?? `ws://${location.hostname}:80`;
 
 /** Shows the car with the chosen renderer: three.js in the browser, or Unreal (real or mock). */
 export function Viewer() {
@@ -19,7 +19,16 @@ export function Viewer() {
   const bridge = useUnrealBridge();
 
   if (renderer === "unreal") {
-    return <UnrealViewer signallingUrl={SIGNALLING_URL} onReady={bridge.onReady} onResponse={bridge.onResponse} />;
+    return (
+      <>
+        <UnrealViewer signallingUrl={SIGNALLING_URL} onReady={bridge.onReady} onResponse={bridge.onResponse} />
+        {bridge.lastResponse?.type === "applied" && (
+          <div className="unreal-ack">
+            ✓ Unreal: {bridge.lastResponse.category} → {bridge.lastResponse.value}
+          </div>
+        )}
+      </>
+    );
   }
   if (renderer === "mock") {
     return <MockUnrealViewer onReady={bridge.onReady} onResponse={bridge.onResponse} />;
