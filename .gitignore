@@ -10,3 +10,11 @@ dist/
 
 # Secrets
 .env
+
+# Unreal Engine
+unreal/**/Binaries/
+unreal/**/Intermediate/
+unreal/**/Saved/
+unreal/**/DerivedDataCache/
+unreal/**/Build/
+unreal/**/.vs/
